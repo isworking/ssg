@@ -1,0 +1,51 @@
+name: Release
+
+# Builds the ssg binaries for the platforms Stillpost's infrastructure
+# needs (the relay's Docker build and CI runners download these instead of
+# compiling from source) and attaches them to the tag's GitHub release,
+# with a sha256 alongside each binary for pinning.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build and release (must exist)'
+        required: true
+        default: 'v1.0.1'
+
+permissions:
+  contents: write
+
+jobs:
+  binaries:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x64
+            sum: sha256sum
+          - os: macos-15
+            platform: macos-arm64
+            sum: shasum -a 256
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+          cp build/ssg "ssg-${{ inputs.tag || github.ref_name }}-${{ matrix.platform }}"
+      - name: Checksum
+        run: |
+          ${{ matrix.sum }} "ssg-${{ inputs.tag || github.ref_name }}-${{ matrix.platform }}" \
+            > "ssg-${{ inputs.tag || github.ref_name }}-${{ matrix.platform }}.sha256"
+      - name: Upload to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag: ${{ inputs.tag || github.ref_name }}
+          files: ssg-*
+          generate_release_notes: true
