@@ -13,7 +13,7 @@ on:
       tag:
         description: 'Tag to build and release (must exist)'
         required: true
-        default: 'v1.0.1'
+        default: 'v1.0.2'
 
 permissions:
   contents: write
@@ -25,6 +25,9 @@ jobs:
         include:
           - os: ubuntu-24.04
             platform: linux-x64
+            sum: sha256sum
+          - os: ubuntu-24.04-arm
+            platform: linux-arm64
             sum: sha256sum
           - os: macos-15
             platform: macos-arm64

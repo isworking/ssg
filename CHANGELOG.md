@@ -112,3 +112,8 @@ link with a copy. Symlinks to directories were never followed and still are not.
 
 - Allow-listed raw HTML (break); symlinks to files skipped (break).
 
+
+## 1.0.2 (2026-12-09)
+
+- Release binaries now include Linux aarch64 (the relay's arm64 CI and
+  self-hosters), alongside linux-x64 and macos-arm64.
